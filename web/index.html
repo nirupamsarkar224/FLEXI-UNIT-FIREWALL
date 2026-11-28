@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090e19">
+<title>FLEXI-UNIT-FIREWALL</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #090e19;
+  --panel: #111a2b;
+  --border: #243149;
+  --text: #edf3ff;
+  --muted: #91a0b8;
+  --accent: #55d6a2;
+  --blue: #6ca8ff;
+  --red: #ff697c;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, sans-serif;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 6%;
+  border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 800; letter-spacing: 1px; }
+.brand span { color: var(--accent); }
+.status { color: var(--muted); font-size: 13px; }
+main { max-width: 1100px; margin: auto; padding: 35px 20px; }
+h1 { font-size: clamp(26px, 5vw, 38px); margin-bottom: 8px; }
+.subtitle { color: var(--muted); margin-top: 0; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 28px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 23px;
+}
+.wide { grid-column: 1 / -1; }
+.label { color: var(--muted); font-size: 13px; }
+.value { font-size: 27px; font-weight: 750; margin-top: 12px; }
+.green { color: var(--accent); }
+.blue { color: var(--blue); }
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 22px;
+  font-weight: 750;
+  cursor: pointer;
+  background: var(--accent);
+  color: #07150f;
+  margin-top: 18px;
+}
+button.off { background: #344158; color: white; }
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+.row:last-child { border: 0; }
+.pill {
+  font-size: 11px;
+  border-radius: 20px;
+  padding: 5px 10px;
+  background: #193e34;
+  color: var(--accent);
+}
+.pill.demo { background: #26344c; color: var(--blue); }
+.notice {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 24px;
+}
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 30px;
+}
+@media(max-width:650px) {
+  .grid { grid-template-columns: 1fr; }
+  .wide { grid-column: auto; }
+  header { padding: 17px 20px; }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="brand">FLEXI-UNIT-<span>FIREWALL</span></div>
+  <div class="status">BROWSER PREVIEW</div>
+</header>
+
+<main>
+  <h1>Security Dashboard</h1>
+  <p class="subtitle">Network protection overview</p>
+
+  <section class="grid">
+    <div class="card">
+      <div class="label">Firewall Status</div>
+      <div class="value green" id="firewallStatus">PREVIEW MODE</div>
+      <button id="toggleButton" class="off" onclick="toggleFirewall()">
+        Toggle Demo Status
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="label">Protection Engine</div>
+      <div class="value blue">DNS FILTER</div>
+      <p class="label">Interface preview only</p>
+    </div>
+
+    <div class="card">
+      <div class="label">Blocked Domains</div>
+      <div class="value" id="blockedCount">0</div>
+    </div>
+
+    <div class="card">
+      <div class="label">Allowed Domains</div>
+      <div class="value" id="allowedCount">0</div>
+    </div>
+
+    <div class="card wide">
+      <h3>Domain Rules</h3>
+      <div class="row">
+        <span>example-blocked.test</span>
+        <span class="pill">BLOCK DEMO</span>
+      </div>
+      <div class="row">
+        <span>example-safe.test</span>
+        <span class="pill">ALLOW DEMO</span>
+      </div>
+    </div>
+
+    <div class="card wide">
+      <h3>Network Activity</h3>
+      <div class="row">
+        <span>Dashboard initialized</span>
+        <span class="pill demo">DEMO</span>
+      </div>
+      <div class="row">
+        <span>DNS filtering interface</span>
+        <span class="pill demo">PREVIEW</span>
+      </div>
+      <div class="row">
+        <span>Android VPN connection</span>
+        <span class="pill demo">NOT CONNECTED</span>
+      </div>
+    </div>
+  </section>
+
+  <p class="notice">
+    Browser demonstration only. This page does not create a VPN,
+    filter real network traffic, or protect your device.
+    Real firewall functionality will be implemented in the Android APK.
+  </p>
+</main>
+
+<footer>
+  FLEXI-UNIT-FIREWALL · MIT License · Browser Preview
+</footer>
+
+<script>
+let enabled = false;
+
+function toggleFirewall() {
+  enabled = !enabled;
+
+  const status = document.getElementById("firewallStatus");
+  const button = document.getElementById("toggleButton");
+
+  status.textContent = enabled ? "DEMO ENABLED" : "PREVIEW MODE";
+  status.style.color = enabled ? "#55d6a2" : "#91a0b8";
+
+  button.textContent = enabled
+    ? "Turn Demo Status Off"
+    : "Toggle Demo Status";
+
+  button.classList.toggle("off", !enabled);
+}
+
+document.getElementById("blockedCount").textContent = "1";
+document.getElementById("allowedCount").textContent = "1";
+</script>
+</body>
+</html>
