@@ -34,6 +34,8 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Validate Web Preview
         run: |
@@ -45,6 +47,6 @@ jobs:
         with:
           path: web
 
-      - name: Deploy to GitHub Pages
+      - name: Deploy Browser Preview
         id: deployment
         uses: actions/deploy-pages@v4
