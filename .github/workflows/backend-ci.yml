@@ -5,9 +5,11 @@ on:
   push:
     branches:
       - main
+
   pull_request:
     branches:
       - main
+
   workflow_dispatch:
 
 permissions:
@@ -40,12 +42,15 @@ jobs:
           node --version
           npm --version
 
-      - name: Validate package scripts
+      - name: Validate package manifest
         run: |
           node -e "const p=require('./package.json'); for (const s of ['typecheck','build','test']) { if (!p.scripts?.[s]) throw new Error('Missing script: '+s); }"
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Dependency security audit
+        run: npm audit --omit=dev --audit-level=high
 
       - name: TypeScript typecheck
         run: npm run typecheck
@@ -53,5 +58,5 @@ jobs:
       - name: Build backend
         run: npm run build
 
-      - name: Run tests
+      - name: Run automated tests
         run: npm test
