@@ -9,6 +9,7 @@ import type { Pool } from "pg";
 import type { AccessTokenService } from "./auth.service";
 
 const REFRESH_TOKEN_DAYS = 30;
+const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export interface RefreshTokenServiceDependencies {
   database: Pool;
@@ -53,7 +54,8 @@ export class RefreshTokenService {
     if (
       typeof rawToken !== "string" ||
       rawToken.length < 40 ||
-      rawToken.length > 256
+      rawToken.length > 256 ||
+      !/^[A-Za-z0-9_-]+$/.test(rawToken)
     ) {
       throw new Error("Invalid refresh token.");
     }
@@ -88,15 +90,25 @@ export class RefreshTokenService {
         [tokenHash]
       );
 
-      if (result.rowCount !== 1) {
+      if (
+        result.rowCount !== 1 ||
+        result.rows.length !== 1
+      ) {
         throw new Error("Invalid refresh token.");
       }
 
       const stored = result.rows[0];
 
+      if (!stored) {
+        throw new Error("Invalid refresh token.");
+      }
+
+      const expiresAt = new Date(stored.expires_at);
+
       if (
         stored.revoked_at !== null ||
-        new Date(stored.expires_at).getTime() <= Date.now() ||
+        !Number.isFinite(expiresAt.getTime()) ||
+        expiresAt.getTime() <= Date.now() ||
         stored.user_status !== "active" ||
         stored.membership_status !== "active" ||
         stored.email_verified !== true
@@ -109,7 +121,7 @@ export class RefreshTokenService {
 
       const refreshExpiresAt = new Date(
         Date.now() +
-          REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000
+          REFRESH_TOKEN_DAYS * MILLISECONDS_PER_DAY
       );
 
       const revoked = await client.query(
