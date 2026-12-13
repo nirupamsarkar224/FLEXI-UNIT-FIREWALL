@@ -14,12 +14,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: flexi-backend-${{ github.ref }}
+  group: backend-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   backend-validation:
-    name: Backend TypeScript Validation
+    name: Backend Security Validation
     runs-on: ubuntu-latest
 
     defaults:
@@ -30,17 +30,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Verify Node and npm
+      - name: Verify environment
         run: |
           node --version
           npm --version
 
-      - name: Validate package.json
+      - name: Validate package scripts
         run: |
           node -e "const p=require('./package.json'); for (const s of ['typecheck','build','test']) { if (!p.scripts?.[s]) throw new Error('Missing script: '+s); }"
 
@@ -53,5 +53,5 @@ jobs:
       - name: Build backend
         run: npm run build
 
-      - name: Run backend tests
+      - name: Run tests
         run: npm test
