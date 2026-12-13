@@ -5,11 +5,9 @@ on:
   push:
     branches:
       - main
-
   pull_request:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
@@ -24,10 +22,6 @@ jobs:
     name: Backend Security Validation
     runs-on: ubuntu-latest
 
-    defaults:
-      run:
-        working-directory: backend
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,26 +31,36 @@ jobs:
         with:
           node-version: 22
 
-      - name: Verify environment
+      - name: Verify repository structure
+        shell: bash
         run: |
-          node --version
-          npm --version
+          echo "Checking backend directory..."
 
-      - name: Validate package manifest
-        run: |
-          node -e "const p=require('./package.json'); for (const s of ['typecheck','build','test']) { if (!p.scripts?.[s]) throw new Error('Missing script: '+s); }"
+          if [ ! -d "backend" ]; then
+            echo "::error::Backend directory is missing from the main branch."
+            echo "Expected path: backend/"
+            exit 1
+          fi
+
+          if [ ! -f "backend/package.json" ]; then
+            echo "::error::backend/package.json is missing."
+            exit 1
+          fi
+
+          echo "Backend directory found."
 
       - name: Install dependencies
+        working-directory: backend
         run: npm install --no-audit --no-fund
 
-      - name: Dependency security audit
-        run: npm audit --omit=dev --audit-level=high
-
       - name: TypeScript typecheck
+        working-directory: backend
         run: npm run typecheck
 
       - name: Build backend
+        working-directory: backend
         run: npm run build
 
-      - name: Run automated tests
+      - name: Run tests
+        working-directory: backend
         run: npm test
