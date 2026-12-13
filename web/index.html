@@ -3,189 +3,187 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090b0a">
-  <title>FLEXI-UNIT-FIREWALL | Security Command</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./dashboard.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d0b">
+  <title>FLEXI-UNIT-FIREWALL | Enterprise Security</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="brand-mark">F</div>
+<div class="layout">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">F</div>
+      <div>
+        <h2>FLEXI-UNIT</h2>
+        <small>FIREWALL SYSTEM</small>
+      </div>
+    </div>
+
+    <div class="nav-label">MAIN CONTROL</div>
+    <nav>
+      <button class="nav active" data-page="overview">◈ Overview</button>
+      <button class="nav" data-page="companies">▦ Companies</button>
+      <button class="nav" data-page="properties">⌂ Properties</button>
+      <button class="nav" data-page="units">▣ Units</button>
+      <button class="nav" data-page="rules">⚙ Access Rules</button>
+      <button class="nav" data-page="devices">▤ Devices</button>
+      <button class="nav" data-page="threats">⬡ Threat Center</button>
+      <button class="nav" data-page="layers">◉ Security Layers</button>
+      <button class="nav" data-page="logs">≋ Activity Logs</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="engine-status">
+        <span class="dot orange"></span>
         <div>
-          <strong>FLEXI-UNIT</strong>
-          <span>FIREWALL SYSTEM</span>
+          <strong>FIREWALL ENGINE</strong>
+          <small id="engineStatus">Not connected</small>
+        </div>
+      </div>
+      <button class="nav" data-page="settings">⚙ Settings</button>
+      <small class="version">FLEXI-UNIT · ENTERPRISE</small>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="menu" id="menu">☰</button>
+        <div>
+          <small class="overline">SECURITY OPERATIONS CENTER</small>
+          <h1 id="pageTitle">Overview</h1>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="connection">
+          <span class="dot orange" id="connectionDot"></span>
+          <span id="connectionText">DISCONNECTED</span>
+        </div>
+        <button class="theme-button" id="theme">☼</button>
+        <div class="avatar">FU</div>
+      </div>
+    </header>
+
+    <section class="content" id="content">
+
+      <div class="hero">
+        <div>
+          <small class="overline">ENTERPRISE FIREWALL MANAGEMENT</small>
+          <h2>Security Command Center</h2>
+          <p>Manage companies, properties, units and dynamic network policies.</p>
+        </div>
+        <div class="system-time">
+          <small>LOCAL SYSTEM TIME</small>
+          <strong id="clock">--:--:--</strong>
+          <small id="date">Loading...</small>
         </div>
       </div>
 
-      <div class="side-label">COMMAND CENTER</div>
-      <nav class="navigation">
-        <button class="nav-item active" data-page="overview">◈ <span>Overview</span></button>
-        <button class="nav-item" data-page="network">⌁ <span>Network Monitor</span></button>
-        <button class="nav-item" data-page="devices">▣ <span>Connected Devices</span></button>
-        <button class="nav-item" data-page="threats">⬡ <span>Threat Center</span></button>
-        <button class="nav-item" data-page="layers">◉ <span>Security Layers</span></button>
-        <button class="nav-item" data-page="events">≋ <span>Event Timeline</span></button>
-        <button class="nav-item" data-page="audit">▤ <span>Audit Logs</span></button>
-      </nav>
-
-      <div class="sidebar-bottom">
-        <div class="engine-card">
-          <span class="engine-dot" id="engineDot"></span>
-          <div>
-            <strong>ENGINE STATUS</strong>
-            <small id="engineStatus">Checking connection</small>
-          </div>
-        </div>
-        <button class="nav-item" data-page="settings">⚙ <span>Settings</span></button>
-        <div class="version">FLEXI-UNIT · CONTROL PANEL</div>
+      <div class="warning" id="backendNotice">
+        <strong>⚠ BACKEND NOT CONNECTED</strong>
+        <span>Live firewall information is unavailable. Connect the verified backend to monitor real activity.</span>
       </div>
-    </aside>
 
-    <main class="main-content">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="menu-button" id="menuButton" aria-label="Toggle navigation">☰</button>
-          <div>
-            <div class="eyebrow">SECURITY OPERATIONS CENTER</div>
-            <h1 id="pageTitle">Overview</h1>
-          </div>
-        </div>
-        <div class="topbar-actions">
-          <div class="connection-pill">
-            <span class="status-dot" id="connectionDot"></span>
-            <span id="connectionText">CONNECTING</span>
-          </div>
-          <button class="icon-button" id="themeButton" title="Switch theme">☼</button>
-          <button class="profile-button" title="Account">FU</button>
-        </div>
-      </header>
+      <div class="stats">
+        <article class="card">
+          <small>COMPANIES</small>
+          <strong id="companies">—</strong>
+          <span>Backend data required</span>
+        </article>
+        <article class="card">
+          <small>PROPERTIES</small>
+          <strong id="properties">—</strong>
+          <span>Backend data required</span>
+        </article>
+        <article class="card">
+          <small>MANAGED UNITS</small>
+          <strong id="units">—</strong>
+          <span>Backend data required</span>
+        </article>
+        <article class="card">
+          <small>ACTIVE RULES</small>
+          <strong id="rules">—</strong>
+          <span>Backend data required</span>
+        </article>
+      </div>
 
-      <section class="page-content" id="pageContent">
-        <div class="welcome-row">
-          <div>
-            <div class="eyebrow">SYSTEM OVERVIEW</div>
-            <h2>Security Command Center</h2>
-            <p>Centralized visibility for your firewall infrastructure.</p>
-          </div>
-          <div class="clock-card">
-            <span>LOCAL SYSTEM TIME</span>
-            <strong id="systemClock">--:--:--</strong>
-            <small id="systemDate">Loading date</small>
-          </div>
-        </div>
-
-        <div class="notice" id="backendNotice">
-          <span>!</span>
-          <div>
-            <strong>Backend connection not yet verified</strong>
-            <p>Metrics will appear only after the real backend responds.</p>
-          </div>
-        </div>
-
-        <div class="stats-grid">
-          <article class="stat-card">
-            <div class="stat-heading">PROTECTED DEVICES <span>▣</span></div>
-            <strong id="deviceCount">—</strong>
-            <small>Reported by backend</small>
-          </article>
-          <article class="stat-card">
-            <div class="stat-heading">ACTIVE THREATS <span>⬡</span></div>
-            <strong id="threatCount">—</strong>
-            <small>Reported by backend</small>
-          </article>
-          <article class="stat-card">
-            <div class="stat-heading">NETWORK EVENTS <span>⌁</span></div>
-            <strong id="eventCount">—</strong>
-            <small>Reported by backend</small>
-          </article>
-          <article class="stat-card">
-            <div class="stat-heading">ACTIVE LAYERS <span>◉</span></div>
-            <strong id="layerCount">—</strong>
-            <small>Reported by backend</small>
-          </article>
-        </div>
-
-        <div class="content-grid">
-          <article class="panel network-panel">
-            <div class="panel-header">
-              <div>
-                <div class="eyebrow">LIVE TELEMETRY</div>
-                <h3>Network Activity</h3>
-              </div>
-              <span class="panel-tag" id="telemetryStatus">NO DATA</span>
-            </div>
-            <div class="chart-placeholder" id="networkChart">
-              <div class="chart-grid"></div>
-              <div class="chart-center">
-                <span class="pulse-ring"></span>
-                <strong>AWAITING TELEMETRY</strong>
-                <small>Backend data required</small>
-              </div>
-            </div>
-          </article>
-
-          <article class="panel health-panel">
-            <div class="panel-header">
-              <div>
-                <div class="eyebrow">INFRASTRUCTURE</div>
-                <h3>Engine Health</h3>
-              </div>
-              <span class="health-symbol">◈</span>
-            </div>
-            <div class="health-row"><span>API Service</span><strong id="apiHealth">Unknown</strong></div>
-            <div class="health-row"><span>Database</span><strong id="databaseHealth">Unknown</strong></div>
-            <div class="health-row"><span>Firewall Engine</span><strong id="firewallHealth">Unknown</strong></div>
-            <div class="health-row"><span>Live Stream</span><strong id="streamHealth">Unknown</strong></div>
-          </article>
-        </div>
-
-        <article class="panel layers-panel">
-          <div class="panel-header">
+      <div class="grid">
+        <article class="panel">
+          <div class="panel-heading">
             <div>
-              <div class="eyebrow">DEFENSE ARCHITECTURE</div>
-              <h3>Seven Security Layers</h3>
+              <small class="overline">NETWORK INTELLIGENCE</small>
+              <h3>Network Monitoring</h3>
             </div>
-            <span class="panel-tag">7 LAYERS</span>
+            <span class="tag">LIVE STATUS</span>
           </div>
-          <div class="layers-grid" id="layersGrid">
-            <div class="layer-card"><span>01</span><strong>Network & Kernel Perimeter</strong><small>Awaiting backend status</small></div>
-            <div class="layer-card"><span>02</span><strong>Traffic & WAF Guard</strong><small>Awaiting backend status</small></div>
-            <div class="layer-card"><span>03</span><strong>Identity & Zero-Trust IAM</strong><small>Awaiting backend status</small></div>
-            <div class="layer-card"><span>04</span><strong>Cryptographic & Data Privacy</strong><small>Awaiting backend status</small></div>
-            <div class="layer-card"><span>05</span><strong>Host & Container Isolation</strong><small>Awaiting backend status</small></div>
-            <div class="layer-card"><span>06</span><strong>Active Deception & Honeypot</strong><small>Awaiting backend status</small></div>
-            <div class="layer-card"><span>07</span><strong>Threat Telemetry & Forensics</strong><small>Awaiting backend status</small></div>
+          <div class="network-display">
+            <div class="radar">
+              <div class="radar-ring ring-one"></div>
+              <div class="radar-ring ring-two"></div>
+              <div class="radar-ring ring-three"></div>
+              <div class="radar-sweep"></div>
+              <div class="radar-center"></div>
+            </div>
+            <strong>WAITING FOR ENGINE</strong>
+            <small>No verified network telemetry</small>
           </div>
         </article>
 
-        <article class="panel events-panel">
-          <div class="panel-header">
+        <article class="panel">
+          <div class="panel-heading">
             <div>
-              <div class="eyebrow">SECURITY INTELLIGENCE</div>
-              <h3>Recent Events</h3>
+              <small class="overline">SYSTEM STATUS</small>
+              <h3>Infrastructure Health</h3>
             </div>
-            <button class="text-button" data-page="events">View all →</button>
           </div>
-          <div id="recentEvents" class="empty-state">
-            No verified events available. Connect the backend to load security events.
+          <div class="health">
+            <div><span>Android VPN</span><b id="vpnStatus">Unknown</b></div>
+            <div><span>Policy Engine</span><b id="policyStatus">Unknown</b></div>
+            <div><span>Backend API</span><b id="apiStatus">Unknown</b></div>
+            <div><span>Database</span><b id="dbStatus">Unknown</b></div>
           </div>
         </article>
+      </div>
 
-        <footer class="footer">
-          <span>FLEXI-UNIT-FIREWALL</span>
-          <span>CONTROL PANEL · <span id="footerConnection">OFFLINE / UNVERIFIED</span></span>
-        </footer>
-      </section>
-    </main>
-  </div>
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <small class="overline">DEFENSE ARCHITECTURE</small>
+            <h3>Seven Security Layers</h3>
+          </div>
+          <span class="tag">7 LAYERS</span>
+        </div>
+        <div class="layers" id="layers">
+          <div class="layer"><b>01</b><strong>Network & Kernel Perimeter</strong><small>Awaiting verification</small></div>
+          <div class="layer"><b>02</b><strong>Traffic & WAF Guard</strong><small>Awaiting verification</small></div>
+          <div class="layer"><b>03</b><strong>Identity & Zero-Trust IAM</strong><small>Awaiting verification</small></div>
+          <div class="layer"><b>04</b><strong>Cryptographic & Data Privacy</strong><small>Awaiting verification</small></div>
+          <div class="layer"><b>05</b><strong>Host & Container Isolation</strong><small>Awaiting verification</small></div>
+          <div class="layer"><b>06</b><strong>Active Deception & Honeypot</strong><small>Awaiting verification</small></div>
+          <div class="layer"><b>07</b><strong>Threat Telemetry & Forensics</strong><small>Awaiting verification</small></div>
+        </div>
+      </article>
 
-  <script src="./dashboard-config.js"></script>
-  <script src="./dashboard-api.js"></script>
-  <script src="./dashboard-live.js"></script>
-  <script src="./dashboard.js"></script>
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <small class="overline">SECURITY INTELLIGENCE</small>
+            <h3>Recent Activity</h3>
+          </div>
+        </div>
+        <div id="activity" class="empty">
+          No verified events available.
+        </div>
+      </article>
+
+      <footer>
+        <span>FLEXI-UNIT-FIREWALL</span>
+        <span>STANDALONE ANDROID FIREWALL · CONTROL PANEL</span>
+      </footer>
+    </section>
+  </main>
+</div>
+<script src="./app.js"></script>
 </body>
 </html>
