@@ -44,11 +44,6 @@ interface AccessTokenPayload {
   jti: string;
 }
 
-interface TokenHeader {
-  alg: string;
-  typ: string;
-}
-
 function isRecord(
   value: unknown
 ): value is Record<string, unknown> {
@@ -62,10 +57,7 @@ function isRecord(
 function decodeBase64Url(
   value: string
 ): Buffer | null {
-  if (
-    !value ||
-    !/^[A-Za-z0-9_-]+$/.test(value)
-  ) {
+  if (!value || !/^[A-Za-z0-9_-]+$/.test(value)) {
     return null;
   }
 
@@ -94,18 +86,6 @@ function sign(input: string): Buffer {
     .digest();
 }
 
-function decodeJson(
-  value: string
-): unknown {
-  const decoded = decodeBase64Url(value);
-
-  if (!decoded) {
-    throw new Error("Invalid token encoding.");
-  }
-
-  return JSON.parse(decoded.toString("utf8")) as unknown;
-}
-
 export function createAccessToken(
   userId: string,
   organizationId: string,
@@ -115,9 +95,9 @@ export function createAccessToken(
     typeof userId !== "string" ||
     typeof organizationId !== "string" ||
     typeof role !== "string" ||
-    userId.length === 0 ||
-    organizationId.length === 0 ||
-    role.length === 0 ||
+    !userId ||
+    !organizationId ||
+    !role ||
     userId.length > 128 ||
     organizationId.length > 128 ||
     role.length > 64
@@ -127,10 +107,10 @@ export function createAccessToken(
 
   const now = Math.floor(Date.now() / 1000);
 
-  const header: TokenHeader = {
+  const header = encode({
     alg: "HS256",
     typ: "JWT"
-  };
+  });
 
   const payload: AccessTokenPayload = {
     sub: userId,
@@ -143,11 +123,7 @@ export function createAccessToken(
     jti: randomUUID()
   };
 
-  const headerPart = encode(header);
-  const payloadPart = encode(payload);
-
-  const body = `${headerPart}.${payloadPart}`;
-
+  const body = `${header}.${encode(payload)}`;
   const signature = sign(body).toString("base64url");
 
   return `${body}.${signature}`;
@@ -183,17 +159,25 @@ export function verifyAccessToken(
   }
 
   try {
-    const headerValue = decodeJson(headerPart);
+    const headerBuffer = decodeBase64Url(headerPart);
+    const payloadBuffer = decodeBase64Url(payloadPart);
+    const received = decodeBase64Url(signaturePart);
+
+    if (!headerBuffer || !payloadBuffer || !received) {
+      return null;
+    }
+
+    const headerValue: unknown = JSON.parse(
+      headerBuffer.toString("utf8")
+    );
 
     if (!isRecord(headerValue)) {
       return null;
     }
 
-    const header = headerValue as unknown as TokenHeader;
-
     if (
-      header.alg !== "HS256" ||
-      header.typ !== "JWT"
+      headerValue.alg !== "HS256" ||
+      headerValue.typ !== "JWT"
     ) {
       return null;
     }
@@ -202,41 +186,39 @@ export function verifyAccessToken(
       `${headerPart}.${payloadPart}`
     );
 
-    const received = decodeBase64Url(signaturePart);
-
     if (
-      !received ||
       received.length !== expected.length ||
       !timingSafeEqual(expected, received)
     ) {
       return null;
     }
 
-    const payloadValue = decodeJson(payloadPart);
+    const payloadValue: unknown = JSON.parse(
+      payloadBuffer.toString("utf8")
+    );
 
     if (!isRecord(payloadValue)) {
       return null;
     }
 
     const payload = payloadValue;
-
     const now = Math.floor(Date.now() / 1000);
 
     if (
       typeof payload.sub !== "string" ||
-      payload.sub.length === 0 ||
+      !payload.sub ||
       payload.sub.length > 128 ||
 
       typeof payload.organizationId !== "string" ||
-      payload.organizationId.length === 0 ||
+      !payload.organizationId ||
       payload.organizationId.length > 128 ||
 
       typeof payload.role !== "string" ||
-      payload.role.length === 0 ||
+      !payload.role ||
       payload.role.length > 64 ||
 
       typeof payload.jti !== "string" ||
-      payload.jti.length === 0 ||
+      !payload.jti ||
       payload.jti.length > 128 ||
 
       payload.iss !== TOKEN_ISSUER ||
