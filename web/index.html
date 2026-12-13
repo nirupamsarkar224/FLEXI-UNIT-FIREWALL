@@ -2,785 +2,190 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090b0c">
-<title>FLEXI-UNIT-FIREWALL | Command Center</title>
-
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
-:root{
-  --bg:#090b0c;
-  --panel:#111516;
-  --panel2:#171d1c;
-  --line:#29312e;
-  --text:#edf4ed;
-  --muted:#87938b;
-  --lime:#c5ff4a;
-  --orange:#ff824d;
-  --violet:#a78bfa;
-  --red:#ff5e66;
-  --green:#55e6a5;
-  --mono:'DM Mono',monospace;
-  --font:'Space Grotesk',sans-serif;
-}
-
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;
-  background:
-    radial-gradient(ellipse at 70% -20%,#283321 0,transparent 40%),
-    var(--bg);
-  color:var(--text);
-  font-family:var(--font);
-  min-height:100vh;
-}
-button,input{font:inherit}
-button{cursor:pointer}
-.app{display:flex;min-height:100vh}
-
-/* SIDEBAR */
-.sidebar{
-  width:245px;
-  position:fixed;
-  inset:0 auto 0 0;
-  z-index:10;
-  background:#0d1110;
-  border-right:1px solid var(--line);
-  padding:25px 17px;
-  display:flex;
-  flex-direction:column;
-}
-.brand{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:0 7px 28px;
-  border-bottom:1px solid var(--line);
-}
-.brand-mark{
-  width:39px;height:39px;
-  background:var(--lime);
-  color:#101510;
-  display:grid;
-  place-items:center;
-  font-weight:900;
-  font-size:21px;
-  clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,0 100%);
-}
-.brand-name{font-size:14px;font-weight:700;letter-spacing:1.1px}
-.brand-sub{font:10px var(--mono);color:var(--muted);margin-top:4px}
-.nav-label{
-  font:10px var(--mono);
-  color:#69756d;
-  letter-spacing:1.7px;
-  padding:25px 10px 10px;
-}
-.nav-item{
-  display:flex;align-items:center;gap:12px;
-  width:100%;padding:12px 11px;
-  border:1px solid transparent;
-  background:transparent;color:#aab5ad;
-  border-radius:7px;text-align:left;
-  margin:2px 0;font-size:13px;
-  transition:.2s;
-}
-.nav-item:hover,.nav-item.active{
-  background:#1a231c;
-  border-color:#35452e;
-  color:var(--lime);
-}
-.nav-icon{width:19px;text-align:center;font-size:16px}
-.nav-bottom{margin-top:auto}
-.node-status{
-  border:1px solid var(--line);
-  padding:13px;border-radius:8px;
-  background:#111715;
-}
-.node-title{font:10px var(--mono);color:var(--muted)}
-.node-value{font-size:12px;margin-top:8px}
-.dot{
-  display:inline-block;width:7px;height:7px;
-  background:var(--orange);border-radius:50%;
-  margin-right:7px;
-}
-.dot.ready{background:var(--green)}
-
-/* MAIN */
-.main{margin-left:245px;width:calc(100% - 245px);min-width:0}
-.topbar{
-  height:73px;border-bottom:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 30px;position:sticky;top:0;z-index:8;
-  background:#0b0f0eeF;backdrop-filter:blur(14px);
-}
-.crumb{font:11px var(--mono);color:var(--muted)}
-.crumb b{color:var(--lime);font-weight:400}
-.top-actions{display:flex;align-items:center;gap:12px}
-.status-pill{
-  border:1px solid #5a472e;color:#ffb17d;
-  padding:7px 10px;border-radius:4px;
-  font:10px var(--mono);letter-spacing:.5px;
-}
-.top-btn{
-  border:1px solid var(--line);background:var(--panel);
-  color:var(--text);padding:8px 12px;border-radius:5px;
-  font-size:11px;
-}
-.top-btn:hover{border-color:var(--lime);color:var(--lime)}
-.content{padding:29px 30px 55px;max-width:1700px;margin:auto}
-.page{display:none;animation:pageIn .35s ease}
-.page.active{display:block}
-@keyframes pageIn{
-  from{opacity:0;transform:translateY(8px)}
-  to{opacity:1;transform:translateY(0)}
-}
-.eyebrow{
-  color:var(--lime);font:10px var(--mono);
-  letter-spacing:2px;text-transform:uppercase;
-}
-.page-heading{
-  display:flex;justify-content:space-between;
-  align-items:flex-end;gap:15px;margin:9px 0 24px;
-}
-h1{font-size:clamp(25px,3vw,37px);margin:0;letter-spacing:-1.6px}
-.subtitle{color:var(--muted);font-size:12px;margin-top:7px}
-.timestamp{font:10px var(--mono);color:var(--muted)}
-
-/* COMPONENTS */
-.grid{display:grid;gap:14px}
-.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:15px}
-.panel{
-  background:linear-gradient(145deg,#151b19,#101514);
-  border:1px solid var(--line);border-radius:9px;
-  padding:18px;min-width:0;
-}
-.metric-label{font:10px var(--mono);color:var(--muted);letter-spacing:1px}
-.metric-value{font-size:30px;font-weight:700;margin:13px 0 5px;letter-spacing:-1px}
-.metric-foot{font:10px var(--mono);color:#87958c}
-.metric-accent{color:var(--lime)}
-.metric-orange{color:var(--orange)}
-.panel-head{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:12px;margin-bottom:16px;
-}
-.panel-title{font-size:13px;font-weight:600}
-.panel-tag{font:9px var(--mono);color:var(--muted);letter-spacing:.7px}
-.two-col{grid-template-columns:1.35fr 1fr;margin-bottom:15px}
-.three-col{grid-template-columns:repeat(3,minmax(0,1fr))}
-.badge{
-  display:inline-block;padding:5px 8px;border-radius:3px;
-  font:9px var(--mono);letter-spacing:.5px;
-  background:#252d28;color:#aab9ad;
-}
-.badge.lime{background:#26351b;color:var(--lime)}
-.badge.orange{background:#38251d;color:#ffad7b}
-.badge.violet{background:#2c2541;color:#c6b2ff}
-.badge.red{background:#3c2022;color:#ff858b}
-
-/* RADAR */
-.radar-wrap{
-  min-height:295px;display:grid;place-items:center;
-  position:relative;overflow:hidden;
-  background:radial-gradient(circle,#1b2a1c 0,#111916 44%,#111514 72%);
-  border-radius:7px;
-}
-.radar{
-  width:min(250px,70vw);aspect-ratio:1;
-  border:1px solid #526b39;border-radius:50%;
-  position:relative;
-  background:
-    linear-gradient(90deg,transparent 49.7%,#526b3950 50%,transparent 50.3%),
-    linear-gradient(0deg,transparent 49.7%,#526b3950 50%,transparent 50.3%),
-    repeating-radial-gradient(circle,transparent 0 29px,#526b3945 30px 31px);
-}
-.radar:before{
-  content:"";position:absolute;inset:0;border-radius:50%;
-  background:conic-gradient(from 0deg,transparent 0 78%,#c5ff4a30 95%,transparent 100%);
-  animation:radarSpin 5s linear infinite;
-}
-.radar:after{
-  content:"";position:absolute;left:50%;top:50%;
-  width:7px;height:7px;background:var(--lime);
-  border-radius:50%;transform:translate(-50%,-50%);
-  box-shadow:0 0 15px var(--lime);
-}
-@keyframes radarSpin{to{transform:rotate(360deg)}}
-.radar-point{
-  position:absolute;width:6px;height:6px;
-  border-radius:50%;background:var(--orange);
-  box-shadow:0 0 12px var(--orange);
-  animation:blink 1.8s infinite;
-}
-.rp1{top:26%;left:66%}.rp2{top:68%;left:27%}
-.rp3{top:42%;left:80%}
-@keyframes blink{50%{opacity:.25;transform:scale(.65)}}
-.radar-caption{
-  position:absolute;bottom:13px;
-  font:9px var(--mono);color:#94a78c;
-}
-
-/* TRAFFIC CHART */
-.chart{height:170px;width:100%;display:block}
-.chart-grid{stroke:#303a34;stroke-width:1;stroke-dasharray:3 5}
-.chart-line{fill:none;stroke:var(--lime);stroke-width:2.3}
-.chart-area{fill:url(#chartGradient)}
-.chart-label{font:9px var(--mono);fill:#849087}
-
-/* LAYERS */
-.layer-list{display:grid;gap:9px}
-.layer-row{
-  display:grid;grid-template-columns:35px 1fr auto;
-  align-items:center;gap:11px;padding:11px;
-  border:1px solid #28312d;border-radius:6px;
-  background:#111715;
-}
-.layer-number{
-  width:30px;height:30px;display:grid;place-items:center;
-  background:#24301e;color:var(--lime);
-  font:11px var(--mono);border-radius:4px;
-}
-.layer-name{font-size:11px;font-weight:600}
-.layer-desc{font-size:9px;color:var(--muted);margin-top:4px}
-.layer-state{font:9px var(--mono);color:#9ba99e}
-
-/* TABLES */
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:480px}
-th{
-  text-align:left;padding:11px 10px;
-  color:#78867c;font:9px var(--mono);
-  letter-spacing:1px;border-bottom:1px solid var(--line);
-}
-td{
-  padding:13px 10px;border-bottom:1px solid #222a26;
-  font-size:11px;color:#c5cec6;
-}
-tbody tr:hover{background:#1a211d}
-.mono{font-family:var(--mono)}
-.muted{color:var(--muted)}
-
-/* ALGORITHM */
-.algorithm-grid{grid-template-columns:1fr 1fr;margin-bottom:15px}
-.field{margin:15px 0}
-.field-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
-.field label{font-size:11px;color:#b9c4bb}
-.field output{font:11px var(--mono);color:var(--lime)}
-input[type=range]{width:100%;accent-color:var(--lime)}
-.score-box{
-  background:#0c1210;border:1px solid #35452e;
-  padding:20px;border-radius:7px;text-align:center;
-}
-.score-number{font-size:54px;font-weight:700;color:var(--lime)}
-.score-caption{font:10px var(--mono);color:var(--muted)}
-.score-meter{height:7px;background:#28312d;border-radius:10px;margin:17px 0;overflow:hidden}
-.score-fill{height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--orange),var(--red));transition:width .35s}
-.score-result{font-size:12px;font-weight:600;margin-top:8px}
-.formula{
-  font:10px var(--mono);line-height:1.8;color:#a5b5a7;
-  padding:12px;background:#0c1110;border-radius:5px;
-  overflow-wrap:anywhere;
-}
-.note{
-  padding:11px;border-left:2px solid var(--orange);
-  background:#211914;color:#c6a58f;
-  font-size:10px;line-height:1.6;margin-top:12px;
-}
-
-/* EVENTS */
-.event{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #252e29}
-.event-mark{width:8px;height:8px;border-radius:50%;margin-top:4px;flex:none}
-.event-title{font-size:11px}
-.event-meta{font:9px var(--mono);color:var(--muted);margin-top:5px}
-
-/* MOBILE */
-.mobile-menu{display:none}
-.toast{
-  position:fixed;bottom:20px;right:20px;
-  background:#d3ff77;color:#101510;
-  padding:12px 17px;border-radius:5px;
-  font:11px var(--mono);z-index:30;
-  opacity:0;transform:translateY(10px);
-  pointer-events:none;transition:.25s;
-}
-.toast.show{opacity:1;transform:translateY(0)}
-footer{
-  border-top:1px solid var(--line);margin-top:25px;
-  padding-top:15px;color:#6f7b72;
-  font:9px var(--mono);display:flex;
-  justify-content:space-between;gap:10px;flex-wrap:wrap;
-}
-
-@media(max-width:1050px){
-  .metrics{grid-template-columns:repeat(2,1fr)}
-  .two-col{grid-template-columns:1fr}
-}
-@media(max-width:720px){
-  .sidebar{transform:translateX(-100%);transition:.25s}
-  .sidebar.open{transform:translateX(0)}
-  .main{margin-left:0;width:100%}
-  .topbar{padding:0 15px}
-  .mobile-menu{display:block}
-  .content{padding:22px 14px 40px}
-  .top-actions{gap:6px}
-  .status-pill{display:none}
-  .algorithm-grid,.three-col{grid-template-columns:1fr}
-  .page-heading{align-items:flex-start;flex-direction:column}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b0a">
+  <title>FLEXI-UNIT-FIREWALL | Security Command</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./dashboard.css">
 </head>
-
 <body>
-<div class="app">
-
-<aside class="sidebar" id="sidebar">
-  <div class="brand">
-    <div class="brand-mark">F</div>
-    <div>
-      <div class="brand-name">FLEXI-UNIT</div>
-      <div class="brand-sub">FIREWALL SYSTEMS</div>
-    </div>
-  </div>
-
-  <div class="nav-label">COMMAND</div>
-  <button class="nav-item active" data-page="overview"><span class="nav-icon">◈</span> Overview</button>
-  <button class="nav-item" data-page="layers"><span class="nav-icon">▦</span> Security Layers</button>
-  <button class="nav-item" data-page="network"><span class="nav-icon">⌘</span> Network Monitor</button>
-  <button class="nav-item" data-page="devices"><span class="nav-icon">▣</span> Device Registry</button>
-
-  <div class="nav-label">INTELLIGENCE</div>
-  <button class="nav-item" data-page="threats"><span class="nav-icon">⬡</span> Threat Center</button>
-  <button class="nav-item" data-page="algorithm"><span class="nav-icon">⌬</span> Risk Algorithm</button>
-  <button class="nav-item" data-page="events"><span class="nav-icon">≋</span> Event Timeline</button>
-
-  <div class="nav-label">SYSTEM</div>
-  <button class="nav-item" data-page="audit"><span class="nav-icon">▤</span> Audit Center</button>
-
-  <div class="nav-bottom">
-    <div class="node-status">
-      <div class="node-title">ENGINE CONNECTION</div>
-      <div class="node-value"><span class="dot"></span>Not connected</div>
-      <div class="node-title" style="margin-top:12px">DASHBOARD BUILD</div>
-      <div class="node-value mono">UI / 0.3.0</div>
-    </div>
-  </div>
-</aside>
-
-<main class="main">
-  <header class="topbar">
-    <div class="top-actions">
-      <button class="top-btn mobile-menu" id="menuBtn">☰</button>
-      <div class="crumb">FLEXI-UNIT <b>/ COMMAND CENTER</b></div>
-    </div>
-    <div class="top-actions">
-      <span class="status-pill">● PREVIEW MODE</span>
-      <button class="top-btn" id="exportBtn">↓ EXPORT REPORT</button>
-    </div>
-  </header>
-
-  <div class="content">
-
-    <!-- OVERVIEW -->
-    <section class="page active" id="overview">
-      <div class="eyebrow">01 / SYSTEM OVERVIEW</div>
-      <div class="page-heading">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">F</div>
         <div>
-          <h1>Command Center<span style="color:var(--lime)">.</span></h1>
-          <div class="subtitle">Unified security visibility and defensive operations interface.</div>
-        </div>
-        <div class="timestamp" id="clock">LOCAL TIME — --:--:--</div>
-      </div>
-
-      <div class="grid metrics">
-        <div class="panel">
-          <div class="metric-label">SECURITY LAYERS</div>
-          <div class="metric-value metric-accent">07</div>
-          <div class="metric-foot">ARCHITECTURE DEFINED</div>
-        </div>
-        <div class="panel">
-          <div class="metric-label">CONNECTED DEVICES</div>
-          <div class="metric-value">—</div>
-          <div class="metric-foot">AWAITING AGENT CONNECTION</div>
-        </div>
-        <div class="panel">
-          <div class="metric-label">THREAT EVENTS</div>
-          <div class="metric-value metric-orange">—</div>
-          <div class="metric-foot">NO LIVE FEED CONNECTED</div>
-        </div>
-        <div class="panel">
-          <div class="metric-label">ENGINE STATUS</div>
-          <div class="metric-value" style="font-size:21px;color:var(--orange)">OFFLINE</div>
-          <div class="metric-foot">BACKEND CONNECTION REQUIRED</div>
+          <strong>FLEXI-UNIT</strong>
+          <span>FIREWALL SYSTEM</span>
         </div>
       </div>
 
-      <div class="grid two-col">
-        <div class="panel">
-          <div class="panel-head">
-            <div class="panel-title">Network Activity Visualization</div>
-            <span class="badge orange">NO LIVE FEED</span>
-          </div>
-          <svg class="chart" viewBox="0 0 600 180" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#c5ff4a" stop-opacity=".24"/>
-                <stop offset="100%" stop-color="#c5ff4a" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <path class="chart-grid" d="M0 30H600 M0 75H600 M0 120H600 M0 165H600"/>
-            <path class="chart-line" d="M0 150H600" opacity=".35"/>
-            <text x="5" y="24" class="chart-label">TRAFFIC GRAPH WILL APPEAR AFTER TELEMETRY CONNECTION</text>
-            <text x="5" y="173" class="chart-label">WAITING FOR DATA</text>
-          </svg>
-          <div class="metric-foot">Chart source: authenticated telemetry API required.</div>
-        </div>
+      <div class="side-label">COMMAND CENTER</div>
+      <nav class="navigation">
+        <button class="nav-item active" data-page="overview">◈ <span>Overview</span></button>
+        <button class="nav-item" data-page="network">⌁ <span>Network Monitor</span></button>
+        <button class="nav-item" data-page="devices">▣ <span>Connected Devices</span></button>
+        <button class="nav-item" data-page="threats">⬡ <span>Threat Center</span></button>
+        <button class="nav-item" data-page="layers">◉ <span>Security Layers</span></button>
+        <button class="nav-item" data-page="events">≋ <span>Event Timeline</span></button>
+        <button class="nav-item" data-page="audit">▤ <span>Audit Logs</span></button>
+      </nav>
 
-        <div class="panel">
-          <div class="panel-head">
-            <div class="panel-title">Network Radar</div>
-            <span class="badge orange">SIMULATION DISABLED</span>
-          </div>
-          <div class="radar-wrap">
-            <div class="radar"></div>
-            <div class="radar-caption">RADAR DISPLAY / NO DEVICE SIGNAL</div>
+      <div class="sidebar-bottom">
+        <div class="engine-card">
+          <span class="engine-dot" id="engineDot"></span>
+          <div>
+            <strong>ENGINE STATUS</strong>
+            <small id="engineStatus">Checking connection</small>
           </div>
         </div>
+        <button class="nav-item" data-page="settings">⚙ <span>Settings</span></button>
+        <div class="version">FLEXI-UNIT · CONTROL PANEL</div>
       </div>
+    </aside>
 
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">Seven-Layer Security Architecture</div>
-          <span class="badge lime">7 LAYERS</span>
-        </div>
-        <div class="layer-list" id="overviewLayers"></div>
-      </div>
-    </section>
-
-    <!-- LAYERS -->
-    <section class="page" id="layers">
-      <div class="eyebrow">02 / DEFENSE ARCHITECTURE</div>
-      <div class="page-heading">
-        <div><h1>Security Layers<span style="color:var(--lime)">.</span></h1>
-        <div class="subtitle">Seven independent security domains in the approved architecture.</div></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title">Layer Architecture Matrix</div><span class="badge lime">DESIGN VIEW</span></div>
-        <div class="layer-list" id="allLayers"></div>
-      </div>
-    </section>
-
-    <!-- NETWORK -->
-    <section class="page" id="network">
-      <div class="eyebrow">03 / NETWORK INTELLIGENCE</div>
-      <div class="page-heading">
-        <div><h1>Network Monitor<span style="color:var(--lime)">.</span></h1>
-        <div class="subtitle">Traffic visibility requires a connected edge agent and telemetry API.</div></div>
-      </div>
-      <div class="grid two-col">
-        <div class="panel">
-          <div class="panel-head"><div class="panel-title">Network Radar</div><span class="badge orange">OFFLINE</span></div>
-          <div class="radar-wrap" style="min-height:350px"><div class="radar"></div><div class="radar-caption">NO LIVE NETWORK SIGNAL</div></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><div class="panel-title">Network Interface</div><span class="badge orange">NOT CONNECTED</span></div>
-          <div class="event"><div><div class="event-title">Interface status</div><div class="event-meta">WAITING FOR EDGE AGENT</div></div></div>
-          <div class="event"><div><div class="event-title">Packet telemetry</div><div class="event-meta">NO DATA RECEIVED</div></div></div>
-          <div class="event"><div><div class="event-title">Firewall policy</div><div class="event-meta">ENGINE CONNECTION REQUIRED</div></div></div>
-          <div class="event"><div><div class="event-title">Traffic inspection</div><div class="event-meta">NOT ACTIVE</div></div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- DEVICES -->
-    <section class="page" id="devices">
-      <div class="eyebrow">04 / ASSET MANAGEMENT</div>
-      <div class="page-heading">
-        <div><h1>Device Registry<span style="color:var(--lime)">.</span></h1>
-        <div class="subtitle">Authorized device inventory will be populated by registered agents.</div></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title">Registered Endpoints</div><span class="badge orange">NO AGENTS CONNECTED</span></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>DEVICE ID</th><th>PLATFORM</th><th>AGENT</th><th>LAST SEEN</th><th>STATUS</th></tr></thead>
-            <tbody><tr><td colspan="5" class="muted">No registered devices. Connect an authorized agent to populate this table.</td></tr></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- THREATS -->
-    <section class="page" id="threats">
-      <div class="eyebrow">05 / THREAT INTELLIGENCE</div>
-      <div class="page-heading">
-        <div><h1>Threat Center<span style="color:var(--lime)">.</span></h1>
-        <div class="subtitle">Threat classification and response records from the security engine.</div></div>
-      </div>
-      <div class="grid metrics">
-        <div class="panel"><div class="metric-label">CRITICAL</div><div class="metric-value metric-orange">—</div><div class="metric-foot">NO DATA</div></div>
-        <div class="panel"><div class="metric-label">HIGH</div><div class="metric-value">—</div><div class="metric-foot">NO DATA</div></div>
-        <div class="panel"><div class="metric-label">MEDIUM</div><div class="metric-value">—</div><div class="metric-foot">NO DATA</div></div>
-        <div class="panel"><div class="metric-label">LOW</div><div class="metric-value">—</div><div class="metric-foot">NO DATA</div></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title">Threat Records</div><span class="badge orange">AWAITING TELEMETRY</span></div>
-        <p class="muted" style="font-size:12px">Threat records will appear here after the backend supplies authenticated detection events. No threat data is being fabricated.</p>
-      </div>
-    </section>
-
-    <!-- ALGORITHM -->
-    <section class="page" id="algorithm">
-      <div class="eyebrow">06 / SECURITY ANALYTICS</div>
-      <div class="page-heading">
-        <div><h1>Risk Algorithm<span style="color:var(--lime)">.</span></h1>
-        <div class="subtitle">Transparent weighted scoring model for defensive event prioritization.</div></div>
-        <span class="badge violet">LOCAL CALCULATOR</span>
-      </div>
-
-      <div class="grid algorithm-grid">
-        <div class="panel">
-          <div class="panel-head"><div class="panel-title">Risk Input Parameters</div><span class="badge lime">INTERACTIVE</span></div>
-
-          <div class="field">
-            <div class="field-top"><label for="severity">Threat Severity</label><output id="severityOut">50</output></div>
-            <input id="severity" type="range" min="0" max="100" value="50">
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-button" id="menuButton" aria-label="Toggle navigation">☰</button>
+          <div>
+            <div class="eyebrow">SECURITY OPERATIONS CENTER</div>
+            <h1 id="pageTitle">Overview</h1>
           </div>
-          <div class="field">
-            <div class="field-top"><label for="asset">Asset Criticality</label><output id="assetOut">50</output></div>
-            <input id="asset" type="range" min="0" max="100" value="50">
+        </div>
+        <div class="topbar-actions">
+          <div class="connection-pill">
+            <span class="status-dot" id="connectionDot"></span>
+            <span id="connectionText">CONNECTING</span>
           </div>
-          <div class="field">
-            <div class="field-top"><label for="confidence">Detection Confidence</label><output id="confidenceOut">50</output></div>
-            <input id="confidence" type="range" min="0" max="100" value="50">
+          <button class="icon-button" id="themeButton" title="Switch theme">☼</button>
+          <button class="profile-button" title="Account">FU</button>
+        </div>
+      </header>
+
+      <section class="page-content" id="pageContent">
+        <div class="welcome-row">
+          <div>
+            <div class="eyebrow">SYSTEM OVERVIEW</div>
+            <h2>Security Command Center</h2>
+            <p>Centralized visibility for your firewall infrastructure.</p>
           </div>
-          <div class="field">
-            <div class="field-top"><label for="recency">Event Recency</label><output id="recencyOut">50</output></div>
-            <input id="recency" type="range" min="0" max="100" value="50">
+          <div class="clock-card">
+            <span>LOCAL SYSTEM TIME</span>
+            <strong id="systemClock">--:--:--</strong>
+            <small id="systemDate">Loading date</small>
           </div>
-          <button class="top-btn" id="resetAlgorithm">RESET INPUTS</button>
         </div>
 
-        <div class="panel">
-          <div class="panel-head"><div class="panel-title">Calculated Risk Score</div><span class="badge violet">LOCAL RESULT</span></div>
-          <div class="score-box">
-            <div class="score-number" id="score">50</div>
-            <div class="score-caption">WEIGHTED RISK SCORE / 100</div>
-            <div class="score-meter"><div class="score-fill" id="scoreFill"></div></div>
-            <div class="score-result" id="riskLevel">MODERATE PRIORITY</div>
+        <div class="notice" id="backendNotice">
+          <span>!</span>
+          <div>
+            <strong>Backend connection not yet verified</strong>
+            <p>Metrics will appear only after the real backend responds.</p>
           </div>
-          <div class="formula" style="margin-top:15px">
-            SCORE = (Severity × 0.40)<br>
-            + (Asset Criticality × 0.25)<br>
-            + (Detection Confidence × 0.20)<br>
-            + (Event Recency × 0.15)
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-heading">PROTECTED DEVICES <span>▣</span></div>
+            <strong id="deviceCount">—</strong>
+            <small>Reported by backend</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-heading">ACTIVE THREATS <span>⬡</span></div>
+            <strong id="threatCount">—</strong>
+            <small>Reported by backend</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-heading">NETWORK EVENTS <span>⌁</span></div>
+            <strong id="eventCount">—</strong>
+            <small>Reported by backend</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-heading">ACTIVE LAYERS <span>◉</span></div>
+            <strong id="layerCount">—</strong>
+            <small>Reported by backend</small>
+          </article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel network-panel">
+            <div class="panel-header">
+              <div>
+                <div class="eyebrow">LIVE TELEMETRY</div>
+                <h3>Network Activity</h3>
+              </div>
+              <span class="panel-tag" id="telemetryStatus">NO DATA</span>
+            </div>
+            <div class="chart-placeholder" id="networkChart">
+              <div class="chart-grid"></div>
+              <div class="chart-center">
+                <span class="pulse-ring"></span>
+                <strong>AWAITING TELEMETRY</strong>
+                <small>Backend data required</small>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel health-panel">
+            <div class="panel-header">
+              <div>
+                <div class="eyebrow">INFRASTRUCTURE</div>
+                <h3>Engine Health</h3>
+              </div>
+              <span class="health-symbol">◈</span>
+            </div>
+            <div class="health-row"><span>API Service</span><strong id="apiHealth">Unknown</strong></div>
+            <div class="health-row"><span>Database</span><strong id="databaseHealth">Unknown</strong></div>
+            <div class="health-row"><span>Firewall Engine</span><strong id="firewallHealth">Unknown</strong></div>
+            <div class="health-row"><span>Live Stream</span><strong id="streamHealth">Unknown</strong></div>
+          </article>
+        </div>
+
+        <article class="panel layers-panel">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">DEFENSE ARCHITECTURE</div>
+              <h3>Seven Security Layers</h3>
+            </div>
+            <span class="panel-tag">7 LAYERS</span>
           </div>
-          <div class="note">This is an illustrative prioritization model, not a validated threat detector. Production thresholds require testing against labeled security data.</div>
-        </div>
-      </div>
+          <div class="layers-grid" id="layersGrid">
+            <div class="layer-card"><span>01</span><strong>Network & Kernel Perimeter</strong><small>Awaiting backend status</small></div>
+            <div class="layer-card"><span>02</span><strong>Traffic & WAF Guard</strong><small>Awaiting backend status</small></div>
+            <div class="layer-card"><span>03</span><strong>Identity & Zero-Trust IAM</strong><small>Awaiting backend status</small></div>
+            <div class="layer-card"><span>04</span><strong>Cryptographic & Data Privacy</strong><small>Awaiting backend status</small></div>
+            <div class="layer-card"><span>05</span><strong>Host & Container Isolation</strong><small>Awaiting backend status</small></div>
+            <div class="layer-card"><span>06</span><strong>Active Deception & Honeypot</strong><small>Awaiting backend status</small></div>
+            <div class="layer-card"><span>07</span><strong>Threat Telemetry & Forensics</strong><small>Awaiting backend status</small></div>
+          </div>
+        </article>
 
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title">Algorithm Design Notes</div><span class="badge violet">EXPLAINABLE MODEL</span></div>
-        <div class="grid three-col">
-          <div><div class="metric-label">WEIGHTING</div><p class="muted" style="font-size:11px;line-height:1.7">Severity has the highest contribution in this example model.</p></div>
-          <div><div class="metric-label">CONFIDENCE</div><p class="muted" style="font-size:11px;line-height:1.7">Confidence represents the reliability of a detection result supplied by a detector.</p></div>
-          <div><div class="metric-label">VALIDATION</div><p class="muted" style="font-size:11px;line-height:1.7">Real deployment requires calibration, false-positive analysis and independent testing.</p></div>
-        </div>
-      </div>
-    </section>
+        <article class="panel events-panel">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">SECURITY INTELLIGENCE</div>
+              <h3>Recent Events</h3>
+            </div>
+            <button class="text-button" data-page="events">View all →</button>
+          </div>
+          <div id="recentEvents" class="empty-state">
+            No verified events available. Connect the backend to load security events.
+          </div>
+        </article>
 
-    <!-- EVENTS -->
-    <section class="page" id="events">
-      <div class="eyebrow">07 / SECURITY OPERATIONS</div>
-      <div class="page-heading">
-        <div><h1>Event Timeline<span style="color:var(--lime)">.</span></h1>
-        <div class="subtitle">Security event stream and audit-friendly event history.</div></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title">System Events</div><span class="badge orange">NO BACKEND FEED</span></div>
-        <p class="muted" style="font-size:12px">No security events have been received. When connected, events should include a timestamp, source, severity, event ID and correlation ID.</p>
-      </div>
-    </section>
-
-    <!-- AUDIT -->
-    <section class="page" id="audit">
-      <div class="eyebrow">08 / GOVERNANCE & FORENSICS</div>
-      <div class="page-heading">
-        <div><h1>Audit Center<span style="color:var(--lime)">.</span></h1>
-        <div class="subtitle">Integrity, traceability and security governance.</div></div>
-      </div>
-      <div class="grid two-col">
-        <div class="panel">
-          <div class="panel-head"><div class="panel-title">Audit Pipeline</div><span class="badge orange">NOT CONNECTED</span></div>
-          <div class="event"><div><div class="event-title">Event ingestion</div><div class="event-meta">BACKEND REQUIRED</div></div></div>
-          <div class="event"><div><div class="event-title">Immutable archive</div><div class="event-meta">NOT CONFIGURED</div></div></div>
-          <div class="event"><div><div class="event-title">Signed checkpoints</div><div class="event-meta">NOT CONFIGURED</div></div></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><div class="panel-title">Security Principles</div></div>
-          <p class="muted" style="font-size:11px;line-height:1.8">
-            • Role-based access control<br>
-            • Authenticated API access<br>
-            • Append-only event records<br>
-            • Signed audit checkpoints<br>
-            • Retention and access policies<br>
-            • Protected administrative actions
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      <span>FLEXI-UNIT-FIREWALL / COMMAND INTERFACE</span>
-      <span>FRONTEND PREVIEW · NOT AN ACTIVE FIREWALL</span>
-    </footer>
+        <footer class="footer">
+          <span>FLEXI-UNIT-FIREWALL</span>
+          <span>CONTROL PANEL · <span id="footerConnection">OFFLINE / UNVERIFIED</span></span>
+        </footer>
+      </section>
+    </main>
   </div>
-</main>
-</div>
 
-<div class="toast" id="toast"></div>
-
-<script>
-"use strict";
-
-const layers = [
-  ["01","Network & Kernel Perimeter","Linux perimeter, packet filtering and kernel-level controls."],
-  ["02","Traffic & WAF Guard","Application traffic inspection after TLS termination."],
-  ["03","Identity & Zero-Trust IAM","Authentication, authorization and least privilege."],
-  ["04","Cryptographic & Data Privacy","Encryption, key management and data protection."],
-  ["05","Host & Container Isolation","Host hardening and workload isolation."],
-  ["06","Active Deception & Honeypot","Controlled defensive deception and decoy telemetry."],
-  ["07","Threat Telemetry & Legal Forensics","Event collection, audit trails and forensic integrity."]
-];
-
-function renderLayers(target){
-  const root = document.getElementById(target);
-  root.innerHTML = layers.map(layer => `
-    <div class="layer-row">
-      <div class="layer-number">${layer[0]}</div>
-      <div>
-        <div class="layer-name">${layer[1]}</div>
-        <div class="layer-desc">${layer[2]}</div>
-      </div>
-      <div class="layer-state">DESIGNED</div>
-    </div>
-  `).join("");
-}
-renderLayers("overviewLayers");
-renderLayers("allLayers");
-
-// Navigation
-const navItems = document.querySelectorAll(".nav-item");
-const pages = document.querySelectorAll(".page");
-
-navItems.forEach(button => {
-  button.addEventListener("click", () => {
-    const target = button.dataset.page;
-    navItems.forEach(item => item.classList.toggle("active", item === button));
-    pages.forEach(page => page.classList.toggle("active", page.id === target));
-    document.getElementById("sidebar").classList.remove("open");
-    window.scrollTo({top:0,behavior:"smooth"});
-  });
-});
-
-// Mobile navigation
-document.getElementById("menuBtn").addEventListener("click", () => {
-  document.getElementById("sidebar").classList.toggle("open");
-});
-
-// Clock
-function updateClock(){
-  const now = new Date();
-  document.getElementById("clock").textContent =
-    "LOCAL TIME — " + now.toLocaleTimeString();
-}
-updateClock();
-setInterval(updateClock,1000);
-
-// Risk scoring algorithm
-const inputs = ["severity","asset","confidence","recency"];
-const weights = {
-  severity:0.40,
-  asset:0.25,
-  confidence:0.20,
-  recency:0.15
-};
-
-function calculateRisk(){
-  const values = {};
-  inputs.forEach(id => {
-    const input = document.getElementById(id);
-    values[id] = Number(input.value);
-    document.getElementById(id+"Out").textContent = input.value;
-  });
-
-  const score = Math.round(
-    values.severity * weights.severity +
-    values.asset * weights.asset +
-    values.confidence * weights.confidence +
-    values.recency * weights.recency
-  );
-
-  document.getElementById("score").textContent = score;
-  document.getElementById("scoreFill").style.width = score + "%";
-
-  let level = "LOW PRIORITY";
-  if(score >= 75) level = "CRITICAL PRIORITY";
-  else if(score >= 50) level = "HIGH PRIORITY";
-  else if(score >= 25) level = "MODERATE PRIORITY";
-
-  document.getElementById("riskLevel").textContent = level;
-}
-
-inputs.forEach(id => {
-  document.getElementById(id).addEventListener("input",calculateRisk);
-});
-
-document.getElementById("resetAlgorithm").addEventListener("click",()=>{
-  inputs.forEach(id => document.getElementById(id).value = 50);
-  calculateRisk();
-  showToast("Algorithm inputs reset");
-});
-calculateRisk();
-
-// Toast
-let toastTimer;
-function showToast(message){
-  const toast = document.getElementById("toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>toast.classList.remove("show"),2600);
-}
-
-// Export dashboard status report
-document.getElementById("exportBtn").addEventListener("click",()=>{
-  const report = [
-    "FLEXI-UNIT-FIREWALL",
-    "COMMAND CENTER - FRONTEND STATUS REPORT",
-    "Generated: " + new Date().toISOString(),
-    "",
-    "Dashboard: Frontend preview",
-    "Firewall engine: Not connected",
-    "Telemetry: Not connected",
-    "Device monitoring: Not connected",
-    "Security layers: 7 defined",
-    "",
-    "Risk algorithm: Local weighted scoring calculator",
-    "This report does not represent live firewall activity."
-  ].join("\n");
-
-  const blob = new Blob([report],{type:"text/plain"});
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "flexi-firewall-status-report.txt";
-  link.click();
-  URL.revokeObjectURL(url);
-  showToast("Status report exported");
-});
-</script>
+  <script src="./dashboard-config.js"></script>
+  <script src="./dashboard-api.js"></script>
+  <script src="./dashboard-live.js"></script>
+  <script src="./dashboard.js"></script>
 </body>
 </html>
-
