@@ -1,17 +1,25 @@
 
-name: Backend CI
+name: FLEXI-UNIT-FIREWALL Backend CI
 
 on:
   push:
-    branches: ["main"]
+    branches:
+      - main
   pull_request:
-    branches: ["main"]
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  backend:
+  backend-validation:
+    name: Backend Validation
     runs-on: ubuntu-latest
 
     defaults:
@@ -22,15 +30,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: backend/package-lock.json
+
+      - name: Display environment
+        run: |
+          node --version
+          npm --version
+
+      - name: Verify package manifest
+        run: |
+          node -e "const p=require('./package.json'); if(!p.scripts || !p.scripts.build || !p.scripts.typecheck || !p.scripts.test) process.exit(1); console.log('Package scripts verified.');"
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
-      - name: TypeScript build
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Build backend
         run: npm run build
+
+      - name: Run backend tests
+        run: npm test
