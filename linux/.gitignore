@@ -1,0 +1,12 @@
+
+*.log
+*.pid
+*.sock
+*.tmp
+.env
+.env.*
+!.env.example
+__pycache__/
+.cache/
+build/
+dist/
