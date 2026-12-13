@@ -2,204 +2,606 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090e19">
-<title>FLEXI-UNIT-FIREWALL</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="FLEXI-UNIT-FIREWALL Enterprise Security Control Center">
+  <title>FLEXI-UNIT-FIREWALL | Security Center</title>
 
-<style>
-:root {
-  color-scheme: dark;
-  --bg: #090e19;
-  --panel: #111a2b;
-  --border: #243149;
-  --text: #edf3ff;
-  --muted: #91a0b8;
-  --accent: #55d6a2;
-  --blue: #6ca8ff;
-  --red: #ff697c;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Inter, system-ui, sans-serif;
-}
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 6%;
-  border-bottom: 1px solid var(--border);
-}
-.brand { font-weight: 800; letter-spacing: 1px; }
-.brand span { color: var(--accent); }
-.status { color: var(--muted); font-size: 13px; }
-main { max-width: 1100px; margin: auto; padding: 35px 20px; }
-h1 { font-size: clamp(26px, 5vw, 38px); margin-bottom: 8px; }
-.subtitle { color: var(--muted); margin-top: 0; }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 28px;
-}
-.card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 23px;
-}
-.wide { grid-column: 1 / -1; }
-.label { color: var(--muted); font-size: 13px; }
-.value { font-size: 27px; font-weight: 750; margin-top: 12px; }
-.green { color: var(--accent); }
-.blue { color: var(--blue); }
-button {
-  border: 0;
-  border-radius: 12px;
-  padding: 13px 22px;
-  font-weight: 750;
-  cursor: pointer;
-  background: var(--accent);
-  color: #07150f;
-  margin-top: 18px;
-}
-button.off { background: #344158; color: white; }
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 13px 0;
-  border-bottom: 1px solid var(--border);
-}
-.row:last-child { border: 0; }
-.pill {
-  font-size: 11px;
-  border-radius: 20px;
-  padding: 5px 10px;
-  background: #193e34;
-  color: var(--accent);
-}
-.pill.demo { background: #26344c; color: var(--blue); }
-.notice {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
-  margin-top: 24px;
-}
-footer {
-  text-align: center;
-  color: var(--muted);
-  font-size: 12px;
-  padding: 30px;
-}
-@media(max-width:650px) {
-  .grid { grid-template-columns: 1fr; }
-  .wide { grid-column: auto; }
-  header { padding: 17px 20px; }
-}
-</style>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: #0d1b2b;
+      --panel2: #10243a;
+      --border: rgba(130, 190, 230, .13);
+      --cyan: #27d9f2;
+      --blue: #438cff;
+      --green: #35d69a;
+      --red: #ff647c;
+      --yellow: #ffc66d;
+      --text: #e8f3ff;
+      --muted: #829bb5;
+      --radius: 15px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(39,217,242,.09), transparent 35%),
+        radial-gradient(ellipse at 90% 10%, rgba(67,140,255,.10), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    button, input { font: inherit; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      background: rgba(7,17,31,.94);
+      border-right: 1px solid var(--border);
+      padding: 25px 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 5px 8px 27px;
+    }
+
+    .brand-logo {
+      width: 39px;
+      height: 39px;
+      border-radius: 12px;
+      background: linear-gradient(135deg,var(--cyan),var(--blue));
+      color: #04101c;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .brand h2 {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 4px;
+    }
+
+    .nav-label {
+      color: #617b96;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      padding: 18px 11px 9px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      margin: 3px 0;
+      border-radius: 9px;
+      color: #9bb0c6;
+      font-size: 13px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background: rgba(39,217,242,.09);
+      color: var(--cyan);
+    }
+
+    .nav-item.active {
+      border: 1px solid rgba(39,217,242,.16);
+    }
+
+    main { min-width: 0; }
+
+    header {
+      height: 75px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      background: rgba(7,17,31,.55);
+      gap: 15px;
+    }
+
+    .breadcrumb {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .breadcrumb strong { color: var(--text); }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .status {
+      color: var(--yellow);
+      font-size: 11px;
+      background: rgba(255,198,109,.08);
+      border: 1px solid rgba(255,198,109,.2);
+      border-radius: 20px;
+      padding: 8px 12px;
+    }
+
+    .avatar {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background: #173b58;
+      color: var(--cyan);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+
+    .content { padding: 29px 30px 45px; }
+
+    .page-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(22px,3vw,29px);
+      letter-spacing: -.7px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .button {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .button:hover { border-color: var(--cyan); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4,minmax(0,1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: linear-gradient(145deg,rgba(16,36,58,.94),rgba(10,25,42,.94));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 19px;
+      min-width: 0;
+    }
+
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      gap: 8px;
+    }
+
+    .metric-icon { font-size: 19px; }
+
+    .metric-value {
+      font-size: 27px;
+      font-weight: 750;
+      margin: 18px 0 6px;
+      letter-spacing: -.7px;
+    }
+
+    .metric-note {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .green { color: var(--green); }
+    .cyan { color: var(--cyan); }
+    .red { color: var(--red); }
+    .yellow { color: var(--yellow); }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: minmax(0,1.55fr) minmax(280px,1fr);
+      gap: 17px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 10px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .section-title span {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .chart {
+      height: 185px;
+      display: flex;
+      align-items: end;
+      gap: 8px;
+      padding: 12px 2px 0;
+      border-bottom: 1px solid var(--border);
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 43px,
+        rgba(130,190,230,.07) 44px
+      );
+    }
+
+    .bar {
+      flex: 1;
+      min-width: 4px;
+      background: linear-gradient(to top,var(--blue),var(--cyan));
+      border-radius: 5px 5px 0 0;
+      opacity: .8;
+      transition: height .4s;
+    }
+
+    .chart-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 9px;
+      padding-top: 10px;
+    }
+
+    .layers {
+      display: grid;
+      gap: 11px;
+    }
+
+    .layer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255,255,255,.025);
+      padding: 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(130,190,230,.07);
+    }
+
+    .layer-name {
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .layer-name small {
+      display: block;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 9px currentColor;
+      flex-shrink: 0;
+    }
+
+    .dot.green { background: var(--green); }
+    .dot.red { background: var(--red); }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 500px;
+      text-align: left;
+    }
+
+    th {
+      color: #718ba5;
+      font-size: 10px;
+      font-weight: 500;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 14px 10px;
+      border-bottom: 1px solid rgba(130,190,230,.07);
+      font-size: 11px;
+      color: #c1d1e2;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 25px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .tag {
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 9px;
+      background: rgba(255,198,109,.09);
+      color: var(--yellow);
+    }
+
+    .footer {
+      color: #617b96;
+      text-align: center;
+      font-size: 10px;
+      padding: 24px 0 0;
+    }
+
+    .notice {
+      margin-top: 17px;
+      padding: 13px;
+      background: rgba(255,198,109,.06);
+      border: 1px solid rgba(255,198,109,.16);
+      border-radius: 9px;
+      color: #d7b77e;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    @media(max-width:1050px) {
+      .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .section-grid { grid-template-columns: 1fr; }
+    }
+
+    @media(max-width:700px) {
+      .layout { grid-template-columns: 1fr; }
+      aside {
+        padding: 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand { padding: 3px 5px 12px; }
+      .nav-label { display: none; }
+      .nav-list {
+        display: flex;
+        overflow-x: auto;
+        gap: 5px;
+      }
+      .nav-item {
+        white-space: nowrap;
+        padding: 10px;
+        font-size: 11px;
+      }
+      header { padding: 0 15px; height: 60px; }
+      .content { padding: 21px 14px; }
+      .page-heading { flex-direction: column; }
+      .grid { gap: 9px; }
+      .card { padding: 14px; }
+      .metric-value { font-size: 22px; }
+    }
+
+    @media(max-width:380px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 
 <body>
-<header>
-  <div class="brand">FLEXI-UNIT-<span>FIREWALL</span></div>
-  <div class="status">BROWSER PREVIEW</div>
-</header>
+<div class="layout">
 
-<main>
-  <h1>Security Dashboard</h1>
-  <p class="subtitle">Network protection overview</p>
-
-  <section class="grid">
-    <div class="card">
-      <div class="label">Firewall Status</div>
-      <div class="value green" id="firewallStatus">PREVIEW MODE</div>
-      <button id="toggleButton" class="off" onclick="toggleFirewall()">
-        Toggle Demo Status
-      </button>
-    </div>
-
-    <div class="card">
-      <div class="label">Protection Engine</div>
-      <div class="value blue">DNS FILTER</div>
-      <p class="label">Interface preview only</p>
-    </div>
-
-    <div class="card">
-      <div class="label">Blocked Domains</div>
-      <div class="value" id="blockedCount">0</div>
-    </div>
-
-    <div class="card">
-      <div class="label">Allowed Domains</div>
-      <div class="value" id="allowedCount">0</div>
-    </div>
-
-    <div class="card wide">
-      <h3>Domain Rules</h3>
-      <div class="row">
-        <span>example-blocked.test</span>
-        <span class="pill">BLOCK DEMO</span>
-      </div>
-      <div class="row">
-        <span>example-safe.test</span>
-        <span class="pill">ALLOW DEMO</span>
+  <aside>
+    <div class="brand">
+      <div class="brand-logo">F</div>
+      <div>
+        <h2>FLEXI-UNIT</h2>
+        <small>FIREWALL SECURITY</small>
       </div>
     </div>
 
-    <div class="card wide">
-      <h3>Network Activity</h3>
-      <div class="row">
-        <span>Dashboard initialized</span>
-        <span class="pill demo">DEMO</span>
+    <div class="nav-label">MAIN CONTROL</div>
+    <nav class="nav-list">
+      <div class="nav-item active">◈ Overview</div>
+      <div class="nav-item">▦ Network Monitor</div>
+      <div class="nav-item">⌘ Device Management</div>
+      <div class="nav-item">◉ Security Layers</div>
+      <div class="nav-item">⚠ Threat Intelligence</div>
+      <div class="nav-item">▤ Event Logs</div>
+      <div class="nav-item">⚙ Settings</div>
+    </nav>
+
+    <div class="nav-label">SYSTEM</div>
+    <div class="nav-item">▣ Infrastructure</div>
+    <div class="nav-item">♧ API Connections</div>
+    <div class="nav-item">◷ Audit Center</div>
+  </aside>
+
+  <main>
+    <header>
+      <div class="breadcrumb">Security Center / <strong>Overview</strong></div>
+      <div class="header-right">
+        <div class="status">● NOT CONNECTED</div>
+        <div class="avatar">F</div>
       </div>
-      <div class="row">
-        <span>DNS filtering interface</span>
-        <span class="pill demo">PREVIEW</span>
+    </header>
+
+    <div class="content">
+      <div class="page-heading">
+        <div>
+          <h1>Security Overview</h1>
+          <div class="subtitle">Enterprise Firewall Control Center · System overview</div>
+        </div>
+        <button class="button" id="refreshButton">↻ Refresh View</button>
       </div>
-      <div class="row">
-        <span>Android VPN connection</span>
-        <span class="pill demo">NOT CONNECTED</span>
+
+      <section class="grid">
+        <div class="card">
+          <div class="metric-top">Firewall Engine <span class="metric-icon">◈</span></div>
+          <div class="metric-value yellow">Offline</div>
+          <div class="metric-note">Backend connection pending</div>
+        </div>
+        <div class="card">
+          <div class="metric-top">Connected Devices <span class="metric-icon">▣</span></div>
+          <div class="metric-value">—</div>
+          <div class="metric-note">No live device data</div>
+        </div>
+        <div class="card">
+          <div class="metric-top">Threat Events <span class="metric-icon">⚠</span></div>
+          <div class="metric-value">—</div>
+          <div class="metric-note">Awaiting telemetry</div>
+        </div>
+        <div class="card">
+          <div class="metric-top">Security Layers <span class="metric-icon">⬡</span></div>
+          <div class="metric-value cyan">7</div>
+          <div class="metric-note">Architecture defined</div>
+        </div>
+      </section>
+
+      <section class="section-grid">
+        <div class="card">
+          <div class="section-title">
+            <h3>Network Traffic</h3>
+            <span>LIVE DATA PENDING</span>
+          </div>
+          <div class="chart" id="trafficChart" aria-label="Network traffic chart">
+            <div class="empty" style="width:100%">No telemetry connected. Chart will populate after backend integration.</div>
+          </div>
+          <div class="chart-labels">
+            <span>Earlier</span><span>Recent</span><span>Now</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h3>7-Layer Security Architecture</h3>
+            <span>STATUS UNKNOWN</span>
+          </div>
+          <div class="layers">
+            <div class="layer"><div class="layer-name">01 · Network & Kernel Perimeter<small>eBPF / XDP / nftables</small></div><span class="dot"></span></div>
+            <div class="layer"><div class="layer-name">02 · Traffic & WAF Guard<small>Traffic policy / WAF</small></div><span class="dot"></span></div>
+            <div class="layer"><div class="layer-name">03 · Identity & Zero-Trust IAM<small>Authentication / Access</small></div><span class="dot"></span></div>
+            <div class="layer"><div class="layer-name">04 · Cryptographic & Data Privacy<small>Encryption / Key control</small></div><span class="dot"></span></div>
+            <div class="layer"><div class="layer-name">05 · Host & Container Isolation<small>Host protection</small></div><span class="dot"></span></div>
+            <div class="layer"><div class="layer-name">06 · Active Deception & Honeypot<small>Defensive deception</small></div><span class="dot"></span></div>
+            <div class="layer"><div class="layer-name">07 · Threat Telemetry & Forensics<small>Events / Audit records</small></div><span class="dot"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-bottom:18px">
+        <div class="section-title">
+          <h3>Connected Device Registry</h3>
+          <span>NO DEVICE DATA</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>DEVICE</th>
+                <th>PLATFORM</th>
+                <th>CONNECTION</th>
+                <th>SECURITY STATUS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="4" class="empty">No enrolled devices. Connect an authorized agent to display device status.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <h3>Security Event Center</h3>
+          <span>NO EVENTS RECEIVED</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>EVENT</th>
+                <th>SOURCE</th>
+                <th>SEVERITY</th>
+                <th>TIME</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="4" class="empty">No security events available. Live event feed is not connected.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="notice">
+        <strong>System information:</strong> This is the frontend dashboard interface.
+        Live firewall enforcement, device monitoring, traffic metrics, and threat alerts
+        require authenticated connections to the Node.js control plane, Go edge agent,
+        and PostgreSQL telemetry services. No simulated security status is displayed.
+      </div>
+
+      <div class="footer">
+        FLEXI-UNIT-FIREWALL · Enterprise Security Platform<br>
+        Defensive monitoring interface · Build 0.1.0
       </div>
     </div>
-  </section>
-
-  <p class="notice">
-    Browser demonstration only. This page does not create a VPN,
-    filter real network traffic, or protect your device.
-    Real firewall functionality will be implemented in the Android APK.
-  </p>
-</main>
-
-<footer>
-  FLEXI-UNIT-FIREWALL · MIT License · Browser Preview
-</footer>
+  </main>
+</div>
 
 <script>
-let enabled = false;
+  document.getElementById("refreshButton").addEventListener("click", () => {
+    const button = document.getElementById("refreshButton");
+    button.textContent = "↻ View refreshed";
+    setTimeout(() => button.textContent = "↻ Refresh View", 1200);
+  });
 
-function toggleFirewall() {
-  enabled = !enabled;
-
-  const status = document.getElementById("firewallStatus");
-  const button = document.getElementById("toggleButton");
-
-  status.textContent = enabled ? "DEMO ENABLED" : "PREVIEW MODE";
-  status.style.color = enabled ? "#55d6a2" : "#91a0b8";
-
-  button.textContent = enabled
-    ? "Turn Demo Status Off"
-    : "Toggle Demo Status";
-
-  button.classList.toggle("off", !enabled);
-}
-
-document.getElementById("blockedCount").textContent = "1";
-document.getElementById("allowedCount").textContent = "1";
+  document.querySelectorAll(".nav-item").forEach(item => {
+    item.addEventListener("click", () => {
+      document.querySelectorAll(".nav-item").forEach(nav => nav.classList.remove("active"));
+      item.classList.add("active");
+    });
+  });
 </script>
 </body>
 </html>
