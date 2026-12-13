@@ -1,20 +1,49 @@
+
 import {
   randomBytes,
   scrypt as scryptCallback,
   timingSafeEqual
 } from "node:crypto";
 
-import { promisify } from "node:util";
-
-const scrypt = promisify(scryptCallback);
+import type { ScryptOptions } from "node:crypto";
 
 const KEY_LENGTH = 64;
 const SALT_LENGTH = 32;
+
 const COST = 16384;
 const BLOCK_SIZE = 8;
 const PARALLELIZATION = 1;
 
 const MAX_PASSWORD_LENGTH = 1024;
+
+const SCRYPT_OPTIONS: ScryptOptions = {
+  N: COST,
+  r: BLOCK_SIZE,
+  p: PARALLELIZATION,
+  maxmem: 64 * 1024 * 1024
+};
+
+function deriveKey(
+  password: string,
+  salt: Buffer
+): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    scryptCallback(
+      password,
+      salt,
+      KEY_LENGTH,
+      SCRYPT_OPTIONS,
+      (error, derivedKey) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+
+        resolve(derivedKey);
+      }
+    );
+  });
+}
 
 export async function hashPassword(
   password: string
@@ -22,18 +51,7 @@ export async function hashPassword(
   validatePassword(password);
 
   const salt = randomBytes(SALT_LENGTH);
-
-  const derivedKey = (await scrypt(
-    password,
-    salt,
-    KEY_LENGTH,
-    {
-      N: COST,
-      r: BLOCK_SIZE,
-      p: PARALLELIZATION,
-      maxmem: 64 * 1024 * 1024
-    }
-  )) as Buffer;
+  const derivedKey = await deriveKey(password, salt);
 
   return [
     "scrypt",
@@ -51,7 +69,9 @@ export async function verifyPassword(
 ): Promise<boolean> {
   if (
     typeof password !== "string" ||
-    password.length > MAX_PASSWORD_LENGTH
+    password.length === 0 ||
+    password.length > MAX_PASSWORD_LENGTH ||
+    typeof storedHash !== "string"
   ) {
     return false;
   }
@@ -67,7 +87,9 @@ export async function verifyPassword(
   if (
     n !== String(COST) ||
     r !== String(BLOCK_SIZE) ||
-    p !== String(PARALLELIZATION)
+    p !== String(PARALLELIZATION) ||
+    !saltEncoded ||
+    !keyEncoded
   ) {
     return false;
   }
@@ -85,17 +107,7 @@ export async function verifyPassword(
       return false;
     }
 
-    const actualKey = (await scrypt(
-      password,
-      salt,
-      KEY_LENGTH,
-      {
-        N: COST,
-        r: BLOCK_SIZE,
-        p: PARALLELIZATION,
-        maxmem: 64 * 1024 * 1024
-      }
-    )) as Buffer;
+    const actualKey = await deriveKey(password, salt);
 
     return timingSafeEqual(actualKey, expectedKey);
   } catch {
@@ -109,10 +121,14 @@ function validatePassword(password: string): void {
   }
 
   if (password.length < 12) {
-    throw new Error("Password must contain at least 12 characters.");
+    throw new Error(
+      "Password must contain at least 12 characters."
+    );
   }
 
   if (password.length > MAX_PASSWORD_LENGTH) {
-    throw new Error("Password exceeds the maximum length.");
+    throw new Error(
+      "Password exceeds the maximum length."
+    );
   }
 }
