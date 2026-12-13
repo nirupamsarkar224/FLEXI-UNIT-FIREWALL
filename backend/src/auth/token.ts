@@ -1,3 +1,4 @@
+
 import {
   createHmac,
   randomUUID,
@@ -9,6 +10,7 @@ import { config } from "../config";
 const TOKEN_ISSUER = "FLEXI-UNIT-FIREWALL";
 const TOKEN_AUDIENCE = "FLEXI-UNIT-FIREWALL-API";
 const TOKEN_LIFETIME_SECONDS = 15 * 60;
+const MAX_TOKEN_LENGTH = 4096;
 
 const secret = process.env.JWT_SECRET;
 
@@ -16,14 +18,20 @@ if (
   config.environment === "production" &&
   (!secret || Buffer.byteLength(secret, "utf8") < 32)
 ) {
-  throw new Error("JWT_SECRET must contain at least 32 bytes in production.");
+  throw new Error(
+    "JWT_SECRET must contain at least 32 bytes in production."
+  );
 }
 
-if (secret && Buffer.byteLength(secret, "utf8") < 32) {
+if (
+  secret &&
+  Buffer.byteLength(secret, "utf8") < 32
+) {
   throw new Error("JWT_SECRET must contain at least 32 bytes.");
 }
 
-const signingKey = secret ?? "development-only-secret-not-for-production";
+const signingKey =
+  secret ?? "development-only-secret-not-for-production";
 
 interface AccessTokenPayload {
   sub: string;
@@ -36,14 +44,66 @@ interface AccessTokenPayload {
   jti: string;
 }
 
+interface TokenHeader {
+  alg: string;
+  typ: string;
+}
+
+function isRecord(
+  value: unknown
+): value is Record<string, unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value)
+  );
+}
+
+function decodeBase64Url(
+  value: string
+): Buffer | null {
+  if (
+    !value ||
+    !/^[A-Za-z0-9_-]+$/.test(value)
+  ) {
+    return null;
+  }
+
+  try {
+    const decoded = Buffer.from(value, "base64url");
+
+    if (decoded.toString("base64url") !== value) {
+      return null;
+    }
+
+    return decoded;
+  } catch {
+    return null;
+  }
+}
+
 function encode(value: object): string {
-  return Buffer.from(JSON.stringify(value)).toString("base64url");
+  return Buffer
+    .from(JSON.stringify(value), "utf8")
+    .toString("base64url");
 }
 
 function sign(input: string): Buffer {
   return createHmac("sha256", signingKey)
-    .update(input)
+    .update(input, "utf8")
     .digest();
+}
+
+function decodeJson(
+  value: string
+): unknown {
+  const decoded = decodeBase64Url(value);
+
+  if (!decoded) {
+    throw new Error("Invalid token encoding.");
+  }
+
+  return JSON.parse(decoded.toString("utf8")) as unknown;
 }
 
 export function createAccessToken(
@@ -52,9 +112,12 @@ export function createAccessToken(
   role: string
 ): string {
   if (
-    !userId ||
-    !organizationId ||
-    !role ||
+    typeof userId !== "string" ||
+    typeof organizationId !== "string" ||
+    typeof role !== "string" ||
+    userId.length === 0 ||
+    organizationId.length === 0 ||
+    role.length === 0 ||
     userId.length > 128 ||
     organizationId.length > 128 ||
     role.length > 64
@@ -64,10 +127,10 @@ export function createAccessToken(
 
   const now = Math.floor(Date.now() / 1000);
 
-  const header = encode({
+  const header: TokenHeader = {
     alg: "HS256",
     typ: "JWT"
-  });
+  };
 
   const payload: AccessTokenPayload = {
     sub: userId,
@@ -80,7 +143,11 @@ export function createAccessToken(
     jti: randomUUID()
   };
 
-  const body = `${header}.${encode(payload)}`;
+  const headerPart = encode(header);
+  const payloadPart = encode(payload);
+
+  const body = `${headerPart}.${payloadPart}`;
+
   const signature = sign(body).toString("base64url");
 
   return `${body}.${signature}`;
@@ -91,7 +158,8 @@ export function verifyAccessToken(
 ): AccessTokenPayload | null {
   if (
     typeof token !== "string" ||
-    token.length > 4096
+    token.length === 0 ||
+    token.length > MAX_TOKEN_LENGTH
   ) {
     return null;
   }
@@ -102,43 +170,84 @@ export function verifyAccessToken(
     return null;
   }
 
-  const [headerPart, payloadPart, signaturePart] = parts;
+  const headerPart = parts[0];
+  const payloadPart = parts[1];
+  const signaturePart = parts[2];
+
+  if (
+    !headerPart ||
+    !payloadPart ||
+    !signaturePart
+  ) {
+    return null;
+  }
 
   try {
-    const header = JSON.parse(
-      Buffer.from(headerPart, "base64url").toString("utf8")
-    );
+    const headerValue = decodeJson(headerPart);
 
-    if (header.alg !== "HS256" || header.typ !== "JWT") {
+    if (!isRecord(headerValue)) {
       return null;
     }
 
-    const expected = sign(`${headerPart}.${payloadPart}`);
-    const received = Buffer.from(signaturePart, "base64url");
+    const header = headerValue as unknown as TokenHeader;
 
     if (
-      received.toString("base64url") !== signaturePart ||
+      header.alg !== "HS256" ||
+      header.typ !== "JWT"
+    ) {
+      return null;
+    }
+
+    const expected = sign(
+      `${headerPart}.${payloadPart}`
+    );
+
+    const received = decodeBase64Url(signaturePart);
+
+    if (
+      !received ||
       received.length !== expected.length ||
       !timingSafeEqual(expected, received)
     ) {
       return null;
     }
 
-    const payload = JSON.parse(
-      Buffer.from(payloadPart, "base64url").toString("utf8")
-    ) as AccessTokenPayload;
+    const payloadValue = decodeJson(payloadPart);
+
+    if (!isRecord(payloadValue)) {
+      return null;
+    }
+
+    const payload = payloadValue;
 
     const now = Math.floor(Date.now() / 1000);
 
     if (
+      typeof payload.sub !== "string" ||
+      payload.sub.length === 0 ||
+      payload.sub.length > 128 ||
+
+      typeof payload.organizationId !== "string" ||
+      payload.organizationId.length === 0 ||
+      payload.organizationId.length > 128 ||
+
+      typeof payload.role !== "string" ||
+      payload.role.length === 0 ||
+      payload.role.length > 64 ||
+
+      typeof payload.jti !== "string" ||
+      payload.jti.length === 0 ||
+      payload.jti.length > 128 ||
+
       payload.iss !== TOKEN_ISSUER ||
       payload.aud !== TOKEN_AUDIENCE ||
-      typeof payload.sub !== "string" ||
-      typeof payload.organizationId !== "string" ||
-      typeof payload.role !== "string" ||
-      typeof payload.jti !== "string" ||
-      !Number.isInteger(payload.iat) ||
-      !Number.isInteger(payload.exp) ||
+
+      typeof payload.iat !== "number" ||
+      !Number.isSafeInteger(payload.iat) ||
+
+      typeof payload.exp !== "number" ||
+      !Number.isSafeInteger(payload.exp) ||
+
       payload.iat > now + 30 ||
       payload.exp <= now ||
       payload.exp - payload.iat !== TOKEN_LIFETIME_SECONDS
@@ -146,7 +255,16 @@ export function verifyAccessToken(
       return null;
     }
 
-    return payload;
+    return {
+      sub: payload.sub,
+      organizationId: payload.organizationId,
+      role: payload.role,
+      iss: TOKEN_ISSUER,
+      aud: TOKEN_AUDIENCE,
+      iat: payload.iat,
+      exp: payload.exp,
+      jti: payload.jti
+    };
   } catch {
     return null;
   }
